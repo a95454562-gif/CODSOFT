@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a, #1f2933, #111827);
+    }
+
+    .calculator {
+      background: #111827;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+      width: 320px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .calc-title {
+      text-align: center;
+      color: #e5e7eb;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+    }
+
+    .display {
+      background: #020617;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 15px;
+      text-align: right;
+      box-shadow: inset 0 0 15px rgba(15, 23, 42, 0.9);
+    }
+
+    .expression {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      min-height: 18px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .result {
+      font-size: 1.8rem;
+      color: #f9fafb;
+      font-weight: 600;
+      min-height: 32px;
+      margin-top: 4px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 0;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    /* Number buttons – soft blue/green gradient */
+    .btn-num {
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      color: #0b1120;
+      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.4);
+    }
+
+    /* Operator buttons – purple-pink gradient */
+    .btn-op {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: #f9fafb;
+      box-shadow: 0 4px 10px rgba(236, 72, 153, 0.4);
+    }
+
+    /* Clear / backspace – orange */
+    .btn-func {
+      background: linear-gradient(135deg, #fb923c, #f97316);
+      color: #111827;
+      box-shadow: 0 4px 10px rgba(249, 115, 22, 0.4);
+    }
+
+    /* Equals button – teal */
+    .btn-equal {
+      background: linear-gradient(135deg, #14b8a6, #22d3ee);
+      color: #022c22;
+      box-shadow: 0 4px 12px rgba(34, 211, 238, 0.45);
+      grid-column: span 2;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      filter: brightness(0.98);
+    }
+
+    /* Make it look good on small screens */
+    @media (max-width: 400px) {
+      .calculator {
+        width: 94%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="calc-title">Calculator</div>
+
+    <!-- Display (top: expression, bottom: result) -->
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="keys">
+      <button class="btn-func" data-action="clear">AC</button>
+      <button class="btn-func" data-action="backspace">⌫</button>
+      <button class="btn-op" data-value="%">%</button>
+      <button class="btn-op" data-value="/">÷</button>
+
+      <button class="btn-num" data-value="7">7</button>
+      <button class="btn-num" data-value="8">8</button>
+      <button class="btn-num" data-value="9">9</button>
+      <button class="btn-op" data-value="*">×</button>
+
+      <button class="btn-num" data-value="4">4</button>
+      <button class="btn-num" data-value="5">5</button>
+      <button class="btn-num" data-value="6">6</button>
+      <button class="btn-op" data-value="-">−</button>
+
+      <button class="btn-num" data-value="1">1</button>
+      <button class="btn-num" data-value="2">2</button>
+      <button class="btn-num" data-value="3">3</button>
+      <button class="btn-op" data-value="+">+</button>
+
+      <button class="btn-num" data-value="0">0</button>
+      <button class="btn-num" data-value=".">.</button>
+      <button class="btn-equal" data-action="equal">=</button>
+    </div>
+  </div>
+
+  <!-- Small JS part to make it work -->
+  <script>
+    const expressionEl = document.getElementById("expression");
+    const resultEl = document.getElementById("result");
+    const keys = document.querySelector(".keys");
+
+    let currentExpression = "";
+
+    keys.addEventListener("click", (e) => {
+      const btn = e.target;
+      if (btn.tagName !== "BUTTON") return;
+
+      const value = btn.getAttribute("data-value");
+      const action = btn.getAttribute("data-action");
+
+      if (action === "clear") {
+        currentExpression = "";
+        expressionEl.textContent = "";
+        resultEl.textContent = "0";
+        return;
+      }
+
+      if (action === "backspace") {
+        currentExpression = currentExpression.slice(0, -1);
+        resultEl.textContent = currentExpression || "0";
+        return;
+      }
+
+      if (action === "equal") {
+        if (!currentExpression) return;
+        try {
+          const exprToShow = currentExpression;
+          const safeExpr = currentExpression.replace(/%/g, "/100");
+          const evalResult = Function("return " + safeExpr)();
+          expressionEl.textContent = exprToShow + " =";
+          resultEl.textContent = evalResult;
+          currentExpression = String(evalResult);
+        } catch (err) {
+          resultEl.textContent = "Error";
+        }
+        return;
+      }
+
+      if (value) {
+        currentExpression += value;
+        resultEl.textContent = currentExpression;
+      }
+    });
+  </script>
+</body>
+</html>
